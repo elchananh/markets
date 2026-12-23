@@ -492,6 +492,7 @@
     let h = "";
     h += `<p class="note">עלייה בגרף <b>חוזק המטבע</b> = המטבע המקומי (${esc(local)}) מתחזק מול המטבע שנבחר (קונה יותר ממנו). השער הגולמי מציג כמה ${esc(local)} ל-1 יחידה של המטבע הנבחר — שם עלייה = היחלשות של ${esc(local)}. מקור: Yahoo Finance (XXX=X); שערים צולבים מחושבים דרך הדולר בימי מסחר משותפים.</p>`;
     if (missLocal) h += `<p class="na">אין סדרת שער ל-${esc(local)} — לא ניתן להציג השוואת מטבע.</p>`;
+    if (D.fx_note) h += `<p class="note">${esc(D.fx_note)}${D.fx_note_source ? ` <span class="muted">(${esc(D.fx_note_source)})</span>` : ""}</p>`;
     h += `<div class="corr-pick"><div class="corr-row"><span class="lbl">השוואה מול:</span>
       <button type="button" class="qk" data-q="all">בחר הכל</button><button type="button" class="qk" data-q="none">נקה</button>
       <button type="button" class="qk" data-q="def">ברירת מחדל</button></div>

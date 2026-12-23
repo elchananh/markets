@@ -65,6 +65,9 @@ EXCH_SUFFIX = {
     "Korea Exchange (Kosdaq)": ".KQ", "Korea Exchange (Stock Market)": ".KS", "Gretai Securities Market": ".TWO",
     "Taiwan Stock Exchange": ".TW", "London Stock Exchange": ".L", "Stock Exchange Of Thailand": ".BK",
     "Asx - All Markets": ".AX", "Bolsa De Valores De Colombia": ".CL", "Bolsa De Valores De Lima": ".LM",
+    # UAE: Yahoo lists Dubai Financial Market stocks with the .AE suffix; Abu Dhabi (ADX) stocks have no Yahoo history
+    # (mapped to .AE as well so they are reported by name in the gaps list; they are simply missing in Yahoo)
+    "Dubai Financial Market": ".AE", "Abu Dhabi Securities Exchange": ".AE",
     "Toronto Stock Exchange": ".TO", "Athens Exchange S.A. Cash Market": ".AT", "Xetra": ".DE",
 }
 # Global X / Bloomberg exchange codes -> (Yahoo suffix, currency)
@@ -396,6 +399,8 @@ def build_market(mid, cfg, do_fund, info_cache):
     gaps, fetched_at = [], now_iso()
     D = {"id": mid, "name_he": cfg["name_he"], "flag": cfg.get("flag", ""), "region_he": cfg.get("region_he", ""),
          "currency": cfg["currency"], "fx_ccy": market_fx_ccy(cfg), "fx_ccy_he": FX_NAMES_HE.get(market_fx_ccy(cfg), market_fx_ccy(cfg)), "generated_at": fetched_at, "index_note": cfg.get("index_note")}
+    if cfg.get("fx_note"):
+        D["fx_note"] = cfg["fx_note"]
 
     # ---- sector source
     ss = cfg.get("sector_source") or {}
@@ -918,7 +923,7 @@ FX_NAMES_HE = {
     "BRL": "ריאל ברזילאי", "MXN": "פסו מקסיקני", "ARS": "פסו ארגנטינאי", "CLP": "פסו צ'יליאני",
     "COP": "פסו קולומביאני", "PEN": "סול פרואני", "TWD": "דולר טייוואני", "KRW": "וון קוריאני",
     "INR": "רופי הודי", "HKD": "דולר הונג קונגי", "SGD": "דולר סינגפורי", "THB": "בהט תאילנדי",
-    "KZT": "טנגה קזחי", "AUD": "דולר אוסטרלי", "PLN": "זלוטי פולני",
+    "KZT": "טנגה קזחי", "AUD": "דולר אוסטרלי", "PLN": "זלוטי פולני", "AED": "דירהם אמירתי",
 }
 
 def market_fx_ccy(cfg):
@@ -986,6 +991,21 @@ def build_fx():
     for c, rec in rates.items():
         if rec.get("series"):
             rec["series"] = thin_fx_series(rec["series"])
+    # optional per-market currency note (config "fx_note"): {min}/{max}/{from}/{to} are filled from the real series
+    for mid, cfg in MARKETS.items():
+        note = cfg.get("fx_note")
+        D = load_previous(mid) if note else None
+        if not note or not D:
+            continue
+        s = closes.get(f"{market_fx_ccy(cfg)}=X")
+        if s is None or not len(s):
+            D.pop("fx_note", None)
+        else:
+            w = s[s.index >= s.index[-1] - pd.DateOffset(years=5)]
+            D["fx_note"] = note.format(min=f"{float(w.min()):.4f}", max=f"{float(w.max()):.4f}",
+                                       **{"from": w.index[0].strftime("%d.%m.%Y"), "to": w.index[-1].strftime("%d.%m.%Y")})
+            D["fx_note_source"] = f"Yahoo Finance (yfinance) {market_fx_ccy(cfg)}=X, נמשך {fetched_at[:10]}"
+        write_outputs(mid, D)
     out = clean_nan(out)
     open(data_path("fx.json"), "w", encoding="utf-8").write(js_dump(out))
     kb = os.path.getsize(data_path("fx.json")) / 1024
