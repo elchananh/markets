@@ -136,7 +136,7 @@ MARKETS = {
                 index_note="מדדי הבורסות המקומיות (DFM בדובאי, ADX באבו דאבי) אינם זמינים עם היסטוריה ב-Yahoo Finance — מוצגת קרן iShares MSCI UAE (UAE) בדולרים.",
                 etfs=[], sector_source={"provider": "ishares", "fund": "UAE", "location": "United Arab Emirates"},
                 regional=["EEM", "ACWI"],
-                fx_note="הדירהם צמוד לדולר: בנתוני Yahoo Finance (AED=X) השער נע בין {min} ל-{max} דירהם לדולר בחמש השנים האחרונות ({from}–{to}). לכן מול הדולר השינוי זניח, ומול השקל והאירו הוא משקף בעיקר את תנועת אותם מטבעות מול הדולר."),
+                fx_note="הדירהם צמוד לדולר: בנתוני Yahoo Finance (AED=X) השער נע בין {min} ל-{max} דירהם לדולר בחמש השנים האחרונות (מ-{from} עד {to}). לכן מול הדולר השינוי זניח, ומול השקל והאירו הוא משקף בעיקר את תנועת אותם מטבעות מול הדולר."),
 }
 
 SECTOR_ETF_NAMES = {"XLK": "Technology Select Sector SPDR", "XLF": "Financial Select Sector SPDR", "XLV": "Health Care Select Sector SPDR",
