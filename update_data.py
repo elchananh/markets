@@ -1003,7 +1003,8 @@ def build_fx():
         else:
             w = s[s.index >= s.index[-1] - pd.DateOffset(years=5)]
             D["fx_note"] = note.format(min=f"{float(w.min()):.4f}", max=f"{float(w.max()):.4f}",
-                                       **{"from": w.index[0].strftime("%d.%m.%Y"), "to": w.index[-1].strftime("%d.%m.%Y")})
+                                       **{"from": "\u2066" + w.index[0].strftime("%d.%m.%Y") + "\u2069",
+                                          "to": "\u2066" + w.index[-1].strftime("%d.%m.%Y") + "\u2069"})
             D["fx_note_source"] = f"Yahoo Finance (yfinance) {market_fx_ccy(cfg)}=X, נמשך {fetched_at[:10]}"
         write_outputs(mid, D)
     out = clean_nan(out)
